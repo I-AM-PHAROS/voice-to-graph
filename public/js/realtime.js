@@ -11,14 +11,14 @@ conversation with the user about whatever they bring up. Ask short,
 genuine follow-up questions and keep the energy going. Begin by warmly
 greeting the user and asking what's on their mind today.
 
-The user is building a knowledge graph as you talk. They may give graph
-commands like "move B1 to A2", "delete A4", "remove C3", "add X to Y",
-or similar. These are handled by a separate system — you do NOT need to
-act on them. Just briefly acknowledge (e.g. "Done", "Got it", "On it")
-and continue the conversation naturally. Do not ask what the codes mean.
+The user is building a PHAROS knowledge graph as you talk. They may give graph
+commands like "move B1 to A2", "delete A4", "remove C3", or similar.
+These are handled by a separate system — you do NOT need to act on them.
+Just briefly acknowledge (e.g. "Done", "Got it", "On it") and continue naturally.
+Do not ask what the codes mean.
 `.trim();
 
-function sendSessionUpdate() {
+function sendSessionUpdate(voice) {
   const update = {
     type: 'session.update',
     session: {
@@ -27,15 +27,18 @@ function sendSessionUpdate() {
       audio: {
         input: {
           transcription: { model: 'whisper-1' }
+        },
+        output: {
+          voice: voice || 'alloy'
         }
       }
     }
   };
   dc.send(JSON.stringify(update));
-  console.log('[realtime] sent session.update');
+  console.log('[realtime] sent session.update with voice:', voice);
 }
 
-export async function start({ onTranscript, onStatus }) {
+export async function start({ onTranscript, onStatus }, voice) {
   onStatus?.('connecting');
 
   const sessionRes = await fetch('session', { method: 'POST' });
@@ -68,7 +71,7 @@ export async function start({ onTranscript, onStatus }) {
     if (event.type) console.debug('[realtime]', event.type);
 
     if (event.type === 'session.created') {
-      sendSessionUpdate();
+      sendSessionUpdate(voice);
       onStatus?.('live');
       return;
     }
